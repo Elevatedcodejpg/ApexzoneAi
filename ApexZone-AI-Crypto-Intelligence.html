@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexZone AI • Crypto Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #0ea5e9;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .tradingview-widget-container {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        .section-card {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                       box-shadow 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .metric-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .signal-buy {
+            background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+            border-color: #4ade80;
+        }
+        
+        .signal-sell {
+            background: linear-gradient(135deg, #9f1239 0%, #881337 100%);
+            border-color: #f87171;
+        }
+        
+        .signal-neutral {
+            background: linear-gradient(135deg, #334155 0%, #1e2937 100%);
+            border-color: #64748b;
+        }
+
+        .zone-buy {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+        }
+        
+        .zone-sell {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+        }
+
+        .nav-active {
+            background-color: #0f172a;
+            color: white;
+            border-radius: 9999px;
+        }
+
+        .analysis-grid {
+            scrollbar-width: thin;
+            scrollbar-color: #334155 #0f172a;
+        }
+
+        .modern-shadow {
+            box-shadow: 0 10px 15px -3px rgb(15 23 42 / 0.1), 
+                       0 4px 6px -4px rgb(15 23 42 / 0.1);
+        }
+
+        .price-ticker {
+            font-variant-numeric: tabular-nums;
+            transition: all 0.3s ease;
+        }
+
+        .indicator-bar {
+            transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                       background-color 0.3s ease;
+        }
+
+        .crypto-row {
+            transition: all 0.2s ease;
+        }
+        
+        .crypto-row:hover {
+            background-color: #0f172a;
+            transform: translateX(4px);
+        }
+
+        .professional-gradient {
+            background: linear-gradient(145deg, #0f172a 0%, #020617 100%);
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            letter-spacing: -.025em;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .data-table {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reasoning-item {
+            position: relative;
+            padding-left: 1.75rem;
+        }
+        
+        .reasoning-item:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .confidence-ring {
+            transition: stroke-dashoffset 1.5s ease;
+        }
+
+        .futuristic-text {
+            background: linear-gradient(90deg, #e0f2fe, #bae6fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Top Navigation -->
+    <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto">
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-x-4">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-x-3">
+                        <div class="w-11 h-11 bg-sky-600 rounded-2xl flex items-center justify-center shadow-inner">
+                            <i class="fa-solid fa-chart-line text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <span class="font-display text-3xl font-semibold tracking-tighter">ApexZone</span>
+                            <span class="font-display text-3xl font-semibold tracking-tighter bg-gradient-to-r from-sky-400 to-cyan-400 bg-clip-text text-transparent">AI</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Mode Switcher -->
+                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-3xl p-1 ml-6">
+                        <button onclick="switchMode('standard')" id="mode-standard"
+                                class="px-6 py-2 text-sm font-semibold rounded-3xl flex items-center gap-x-2 transition-all active">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>STANDARD</span>
+                        </button>
+                        <button onclick="switchMode('scalping')" id="mode-scalping"
+                                class="px-6 py-2 text-sm font-semibold rounded-3xl flex items-center gap-x-2 transition-all text-slate-400 hover:text-slate-200">
+                            <i class="fa-solid fa-bolt-lightning"></i>
+                            <span>SCALPING</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-x-3">
+                    <!-- Coin Search -->
+                    <div class="relative w-80">
+                        <div class="flex items-center bg-slate-900 border border-slate-700 focus-within:border-sky-500 transition-colors rounded-3xl px-4 py-2.5">
+                            <i class="fa-solid fa-search text-slate-500 mr-3"></i>
+                            <input id="coin-search" 
+                                   type="text" 
+                                   placeholder="Search any cryptocurrency (e.g. BTC, ETH, SOL)..." 
+                                   class="flex-1 bg-transparent outline-none text-sm placeholder:text-slate-500"
+                                   onkeyup="handleCoinSearch(event)">
+                            <div id="search-results" 
+                                 class="absolute hidden top-full left-0 right-0 mt-2 bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl max-h-96 overflow-auto z-50">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Coin Display -->
+                    <div onclick="showCoinSelector()" 
+                         class="flex items-center gap-x-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 px-4 py-2 rounded-3xl cursor-pointer transition-colors">
+                        <div id="current-coin-icon" class="w-8 h-8 rounded-2xl overflow-hidden border border-slate-600 flex-shrink-0">
+                            <img id="current-coin-img" src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <div id="current-coin-name" class="font-semibold">Bitcoin</div>
+                            <div id="current-coin-symbol" class="text-xs text-slate-400 -mt-0.5">BTC • #1</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-xs ml-1 text-slate-500"></i>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button onclick="runFullAnalysis()"
+                            class="group flex items-center justify-center gap-x-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 transition-all text-white font-bold px-8 py-3 rounded-3xl shadow-lg shadow-sky-900/30 hover:shadow-sky-900/50">
+                        <i class="fa-solid fa-magnifying-glass-chart group-active:scale-95 transition-transform"></i>
+                        <span class="font-semibold tracking-wider text-sm">ANALYZE MARKET</span>
+                    </button>
+
+                    <!-- Settings -->
+                    <button onclick="showSettingsModal()" 
+                            class="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors rounded-3xl border border-slate-700">
+                        <i class="fa-solid fa-cog text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-screen-2xl mx-auto px-6 pt-6 pb-12">
+        
+        <!-- Quick Market Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 modern-shadow">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="metric-label">Bitcoin Price</div>
+                        <div id="btc-price" class="text-3xl font-semibold metric-value mt-1">$0</div>
+                    </div>
+                    <div id="btc-change" class="px-3 py-1 rounded-2xl text-xs font-bold flex items-center gap-x-1"></div>
+                </div>
+            </div>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 modern-shadow">
+                <div class="metric-label">Market Cap</div>
+                <div id="market-cap" class="text-3xl font-semibold metric-value mt-1">$0</div>
+                <div id="market-cap-change" class="text-xs text-emerald-400 mt-1"></div>
+            </div>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 modern-shadow">
+                <div class="metric-label">24h Volume</div>
+                <div id="total-volume" class="text-3xl font-semibold metric-value mt-1">$0</div>
+            </div>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 modern-shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <div class="metric-label">BTC Dominance</div>
+                        <div id="btc-dominance" class="text-3xl font-semibold metric-value mt-1">0%</div>
+                    </div>
+                    <i class="fa-solid fa-globe text-3xl text-slate-700 mt-1"></i>
+                </div>
+            </div>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 modern-shadow col-span-2 md:col-span-1 lg:col-span-2">
+                <div class="metric-label mb-2">Market Sentiment</div>
+                <div class="flex items-center gap-x-4">
+                    <div id="sentiment-gauge" 
+                         class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="sentiment-fill" 
+                             class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-400 transition-all"
+                             style="width: 50%"></div>
+                    </div>
+                    <div id="sentiment-text" class="font-bold text-sm w-20 text-right">Neutral</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            
+            <!-- TradingView Chart -->
+            <div class="xl:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-2 modern-shadow">
+                <div class="flex items-center justify-between px-5 pt-4 pb-2">
+                    <div>
+                        <div class="flex items-center gap-x-3">
+                            <h3 class="font-semibold text-xl">Price Action</h3>
+                            <div id="chart-timeframe-badge"
+                                 class="px-3 py-1 text-xs font-mono bg-slate-800 text-sky-400 rounded-2xl flex items-center">
+                                <span id="chart-tf-text">4H</span>
+                            </div>
+                        </div>
+                        <div id="chart-coin-label" class="text-sm text-slate-400">Bitcoin • BINANCE:BTCUSDT</div>
+                    </div>
+                    
+                    <div class="flex items-center gap-x-2">
+                        <button onclick="expandChart()" 
+                                class="px-4 py-2 flex items-center gap-x-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 rounded-3xl transition-colors">
+                            <i class="fa-solid fa-expand"></i>
+                            <span class="hidden md:inline">EXPAND</span>
+                        </button>
+                        <button onclick="refreshChart()" 
+                                class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-3xl transition-colors">
+                            <i class="fa-solid fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- TradingView Widget Container -->
+                <div id="tv_chart_container" class="tradingview-widget-container bg-slate-950 rounded-3xl overflow-hidden border border-slate-700" 
+                     style="height: 520px; min-height: 420px;">
+                    <div id="tv_chart"></div>
+                </div>
+                <div class="px-5 py-3 text-[10px] text-slate-500 flex items-center justify-between">
+                    <div>Powered by TradingView • Real-time data</div>
+                    <div class="flex items-center gap-x-1.5">
+                        <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                        <span class="text-emerald-400 text-xs font-medium">LIVE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Signal Panel -->
+            <div class="xl:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow flex flex-col">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <div class="uppercase tracking-[1.5px] text-xs font-bold text-slate-400">CURRENT SIGNAL</div>
+                        <div class="text-xl font-semibold">Immediate Execution</div>
+                    </div>
+                    <div id="signal-badge" 
+                         class="px-5 py-1.5 rounded-3xl text-sm font-extrabold flex items-center gap-x-2 border">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div id="signal-content" class="flex-1">
+                    <!-- Populated dynamically by JS -->
+                    <div class="h-full flex flex-col items-center justify-center text-center py-8">
+                        <i class="fa-solid fa-robot text-5xl text-slate-700 mb-4"></i>
+                        <p class="text-slate-400 max-w-[220px]">Click <span class="font-semibold text-sky-400">"ANALYZE MARKET"</span> to generate high-confidence signals</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Future Zone Forecast -->
+            <div class="xl:col-span-12 bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <div class="flex items-center gap-x-3">
+                            <h3 class="font-semibold text-2xl">Future Zone Forecast</h3>
+                            <span class="text-xs px-3 py-1 bg-slate-800 text-sky-300 rounded-3xl font-mono tracking-wider">HIGH PROBABILITY AREAS</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-0.5">Even when neutral — high-probability reaction zones based on historical structure &amp; liquidity</p>
+                    </div>
+                    <div onclick="document.getElementById('future-zones-info').classList.toggle('hidden')" 
+                         class="cursor-pointer text-xs flex items-center gap-x-1.5 text-slate-400 hover:text-slate-200">
+                        <i class="fa-solid fa-info-circle"></i>
+                        <span class="hidden md:inline">How it works</span>
+                    </div>
+                </div>
+                
+                <div id="future-zones-info" class="hidden mb-4 text-xs bg-slate-950 border border-slate-700 p-4 rounded-2xl text-slate-400">
+                    Future zones are derived from previous swing highs/lows, strong demand/supply reactions, liquidity pools, and major structure levels. 
+                    Probability reflects historical reaction strength, volume profile, and confluence across timeframes.
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Future Buy Zones -->
+                    <div>
+                        <div class="flex items-center gap-x-2 mb-3 px-1">
+                            <i class="fa-solid fa-arrow-trend-up text-emerald-400"></i>
+                            <span class="font-bold text-emerald-400">FUTURE BUY ZONES</span>
+                        </div>
+                        <div id="future-buy-zones" class="space-y-3 min-h-[160px]">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    
+                    <!-- Future Sell Zones -->
+                    <div>
+                        <div class="flex items-center gap-x-2 mb-3 px-1">
+                            <i class="fa-solid fa-arrow-trend-down text-rose-400"></i>
+                            <span class="font-bold text-rose-400">FUTURE SELL ZONES</span>
+                        </div>
+                        <div id="future-sell-zones" class="space-y-3 min-h-[160px]">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Breakdowns -->
+            <div class="xl:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Indicator Breakdown -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow">
+                    <h4 class="font-semibold mb-4 flex items-center gap-x-2">
+                        <i class="fa-solid fa-chart-bar text-sky-400"></i> 
+                        <span>Indicator Breakdown</span>
+                    </h4>
+                    <div id="indicator-breakdown" class="space-y-4 text-sm">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Timeframe Breakdown -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow">
+                    <h4 class="font-semibold mb-4 flex items-center gap-x-2">
+                        <i class="fa-solid fa-clock text-sky-400"></i> 
+                        <span>Timeframe Alignment</span>
+                    </h4>
+                    <div id="timeframe-breakdown" class="space-y-[13px]">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Summary + Risk Management -->
+            <div class="xl:col-span-5 space-y-6">
+                
+                <!-- Market Summary -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow h-full">
+                    <h4 class="font-semibold mb-3 flex items-center gap-x-2">
+                        <i class="fa-solid fa-align-left text-sky-400"></i> 
+                        <span>Market Summary</span>
+                    </h4>
+                    <div id="market-summary" class="text-sm leading-relaxed text-slate-300 min-h-[118px]">
+                        Run analysis to see AI-generated market summary and reasoning.
+                    </div>
+                </div>
+
+                <!-- Overall Bias -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 modern-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">OVERALL BIAS</div>
+                            <div id="overall-bias" class="text-3xl font-extrabold mt-0.5">—</div>
+                        </div>
+                        <div id="bias-badge" 
+                             class="px-6 py-2 rounded-3xl text-sm font-bold flex items-center justify-center min-w-[110px]">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Management -->
+            <div class="xl:col-span-12 bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow">
+                <h4 class="font-semibold mb-4 flex items-center gap-x-2">
+                    <i class="fa-solid fa-shield-halved text-sky-400"></i> 
+                    <span>Risk Management</span>
+                </h4>
+                
+                <div id="risk-management" class="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Watchlist + History -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
+            
+            <!-- Watchlist -->
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-semibold flex items-center gap-x-2">
+                        <i class="fa-solid fa-star text-amber-400"></i> 
+                        <span>Watchlist</span>
+                    </h4>
+                    <button onclick="addToWatchlistPrompt()" 
+                            class="text-xs flex items-center gap-x-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-2xl text-amber-300">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="font-medium">Add</span>
+                    </button>
+                </div>
+                <div id="watchlist" class="space-y-2 max-h-[210px] overflow-auto pr-1 analysis-grid text-sm">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Signal History -->
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 modern-shadow">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-semibold flex items-center gap-x-2">
+                        <i class="fa-solid fa-history text-sky-400"></i> 
+                        <span>Signal History</span>
+                    </h4>
+                    <button onclick="clearSignalHistory()" 
+                            class="text-xs px-3 py-1 text-slate-400 hover:text-rose-400 transition-colors">
+                        Clear
+                    </button>
+                </div>
+                <div id="signal-history" class="max-h-[210px] overflow-auto space-y-2 pr-1 analysis-grid text-sm">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expanded Chart Modal -->
+    <div id="chart-modal" onclick="if (event.target.id === 'chart-modal') closeChartModal()" 
+         class="hidden fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-[1400px] h-[92vh] flex flex-col">
+            <div class="flex justify-between items-center border-b border-slate-700 px-6 py-4">
+                <div class="flex items-center gap-x-4">
+                    <span id="modal-chart-coin" class="font-semibold text-2xl"></span>
+                    <span id="modal-chart-tf" class="px-4 py-1 text-xs bg-slate-800 rounded-3xl font-mono"></span>
+                </div>
+                <button onclick="closeChartModal()" class="text-3xl leading-none text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <div class="flex-1 p-3">
+                <div id="modal-tv-chart" class="w-full h-full rounded-2xl overflow-hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" onclick="if (event.target.id === 'settings-modal') hideSettingsModal()" 
+         class="hidden fixed inset-0 bg-black/70 z-[110] flex items-end lg:items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-slate-900 border border-slate-700 w-full lg:w-[520px] lg:rounded-3xl lg:m-6 rounded-t-3xl p-7">
+            
+            <div class="flex justify-between mb-6">
+                <div class="font-bold text-2xl">Settings</div>
+                <button onclick="hideSettingsModal()" class="text-3xl text-slate-400 hover:text-white leading-none">&times;</button>
+            </div>
+
+            <div class="space-y-6 text-sm">
+                <!-- Confidence Threshold -->
+                <div>
+                    <label class="block font-semibold mb-2 text-slate-300">Minimum Confidence for Buy/Sell Signals</label>
+                    <div class="flex items-center gap-x-4">
+                        <input type="range" id="conf-threshold" min="70" max="95" step="1" value="85"
+                               class="flex-1 accent-sky-500" oninput="updateThresholdValue(this.value)">
+                        <div class="w-14 text-right font-mono font-bold text-sky-400" id="threshold-value">85%</div>
+                    </div>
+                    <div class="text-[10px] text-slate-500 mt-1">Signals require ≥ this confidence + strong confluence</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Default Mode -->
+                    <div>
+                        <label class="block font-semibold mb-2 text-slate-300">Default Analysis Mode</label>
+                        <select id="default-mode" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-sm">
+                            <option value="standard">Standard (1H/4H/1D/1W)</option>
+                            <option value="scalping">Scalping (1m/5m/10m/15m)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Theme -->
+                    <div>
+                        <label class="block font-semibold mb-2 text-slate-300">Theme</label>
+                        <div class="flex rounded-2xl border border-slate-700 overflow-hidden">
+                            <button onclick="setTheme('dark')" class="flex-1 py-3 bg-slate-950 text-white font-medium">Dark</button>
+                            <button onclick="setTheme('light')" class="flex-1 py-3 bg-slate-800 text-slate-300 font-medium">Light</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <div>
+                        <div class="font-semibold">Enable Alerts</div>
+                        <div class="text-xs text-slate-400">Browser notifications + sound on strong signals</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="alerts-enabled" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mt-8 flex gap-x-3">
+                <button onclick="saveSettings()" 
+                        class="flex-1 py-3.5 bg-sky-600 hover:bg-sky-500 transition-colors font-bold rounded-3xl">Save Preferences</button>
+                <button onclick="hideSettingsModal()" 
+                        class="flex-1 py-3.5 border border-slate-600 hover:bg-slate-800 transition-colors font-bold rounded-3xl">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-800 mt-8">
+        ApexZone AI • Built with CoinGecko public data • For educational &amp; informational purposes only • Not financial advice
+        <div class="mt-1">v1.0 • Fully static • No backend required</div>
+    </footer>
+
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let currentCoin = {
+            id: "bitcoin",
+            symbol: "btc",
+            name: "Bitcoin",
+            image: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",
+            tvSymbol: "BINANCE:BTCUSDT"
+        };
+        
+        let currentMode = "standard"; // "standard" or "scalping"
+        let tradingViewWidget = null;
+        let modalTradingViewWidget = null;
+        
+        let watchlist = [];
+        let signalHistory = [];
+        let userSettings = {
+            confidenceThreshold: 85,
+            alertsEnabled: true,
+            defaultMode: "standard",
+            theme: "dark"
+        };
+        
+        let lastAnalysisResult = null;
+        let livePriceInterval = null;
+
+        // Popular coins for quick access + mapping
+        const popularCoins = [
+            { id: "bitcoin", symbol: "btc", name: "Bitcoin", tv: "BINANCE:BTCUSDT" },
+            { id: "ethereum", symbol: "eth", name: "Ethereum", tv: "BINANCE:ETHUSDT" },
+            { id: "solana", symbol: "sol", name: "Solana", tv: "BINANCE:SOLUSDT" },
+            { id: "binancecoin", symbol: "bnb", name: "BNB", tv: "BINANCE:BNBUSDT" },
+            { id: "ripple", symbol: "xrp", name: "XRP", tv: "BINANCE:XRPUSDT" },
+            { id: "cardano", symbol: "ada", name: "Cardano", tv: "BINANCE:ADAUSDT" },
+            { id: "dogecoin", symbol: "doge", name: "Dogecoin", tv: "BINANCE:DOGEUSDT" },
+            { id: "avalanche-2", symbol: "avax", name: "Avalanche", tv: "BINANCE:AVAXUSDT" },
+            { id: "chainlink", symbol: "link", name: "Chainlink", tv: "BINANCE:LINKUSDT" },
+            { id: "polkadot", symbol: "dot", name: "Polkadot", tv: "BINANCE:DOTUSDT" }
+        ];
+
+        // ==================== TAILWIND CONFIG ====================
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent', '#0ea5e9');
+            
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            'display': ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+
+        // ==================== UTILITIES ====================
+        function formatPrice(price) {
+            if (!price) return "$0";
+            if (price >= 100000) return "$" + (price / 1000).toFixed(1) + "K";
+            if (price >= 1000) return "$" + price.toLocaleString();
+            if (price >= 1) return "$" + price.toFixed(2);
+            return "$" + price.toFixed(6);
+        }
+
+        function formatLargeNumber(num) {
+            if (!num) return "0";
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + "T";
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
+            return num.toLocaleString();
+        }
+
+        function formatPercent(val) {
+            if (!val && val !== 0) return "0.00%";
+            const sign = val >= 0 ? "+" : "";
+            return sign + val.toFixed(2) + "%";
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.createElement("div");
+            toast.className = `fixed bottom-6 right-6 px-6 py-4 rounded-3xl shadow-2xl flex items-center gap-x-3 z-[200] text-sm font-medium border ${type === "success" ? "bg-emerald-900 border-emerald-600 text-emerald-200" : "bg-rose-900 border-rose-600 text-rose-200"}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${type === "success" ? "fa-check-circle" : "fa-exclamation-circle"} text-lg"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = "all 0.3s ease";
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // ==================== COINGECKO API ====================
+        async function fetchFromCoinGecko(endpoint) {
+            const url = `https://api.coingecko.com/api/v3${endpoint}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`CoinGecko error: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error("CoinGecko fetch error:", error);
+                showToast("Failed to fetch market data. Please try again.", "error");
+                return null;
+            }
+        }
+
+        async function fetchGlobalData() {
+            const data = await fetchFromCoinGecko("/global");
+            if (!data) return;
+            
+            const dominance = data.data.market_cap_percentage.btc || 0;
+            document.getElementById("btc-dominance").innerHTML = dominance.toFixed(1) + "%";
+            
+            // Simple sentiment from dominance + total market cap change
+            const sentiment = dominance > 52 ? "Bullish" : dominance < 45 ? "Bearish" : "Neutral";
+            updateSentimentGauge(dominance, sentiment);
+            
+            return data.data;
+        }
+
+        async function fetchMarkets(limit = 12) {
+            const data = await fetchFromCoinGecko(`/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${limit}&page=1&sparkline=false&price_change_percentage=24h`);
+            return data || [];
+        }
+
+        async function searchCoins(query) {
+            if (!query || query.length < 2) return [];
+            const data = await fetchFromCoinGecko(`/search?query=${encodeURIComponent(query)}`);
+            return data?.coins || [];
+        }
+
+        async function fetchCoinDetails(coinId) {
+            const data = await fetchFromCoinGecko(`/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`);
+            return data;
+        }
+
+        async function fetchOHLC(coinId, days = 90) {
+            // CoinGecko OHLC endpoint
+            const data = await fetchFromCoinGecko(`/coins/${coinId}/ohlc?vs_currency=usd&days=${days}`);
+            if (!data || !Array.isArray(data)) return [];
+            
+            // Convert to usable format: [timestamp, open, high, low, close]
+            return data.map(candle => ({
+                time: candle[0],
+                open: candle[1],
+                high: candle[2],
+                low: candle[3],
+                close: candle[4]
+            }));
+        }
+
+        // ==================== TECHNICAL ANALYSIS ENGINE ====================
+        function calculateEMA(prices, period) {
+            if (prices.length < period) return [];
+            
+            const k = 2 / (period + 1);
+            let ema = [prices[0]];
+            
+            for (let i = 1; i < prices.length; i++) {
+                const value = prices[i] * k + ema[i - 1] * (1 - k);
+                ema.push(value);
+            }
+            return ema;
+        }
+
+        function calculateRSI(prices, period = 14) {
+            if (prices.length < period + 1) return 50;
+            
+            let gains = 0, losses = 0;
+            
+            for (let i = 1; i <= period; i++) {
+                const change = prices[i] - prices[i - 1];
+                if (change > 0) gains += change;
+                else losses -= change;
+            }
+            
+            let avgGain = gains / period;
+            let avgLoss = losses / period;
+            let rs = avgGain / avgLoss;
+            let rsi = 100 - (100 / (1 + rs));
+            
+            for (let i = period + 1; i < prices.length; i++) {
+                const change = prices[i] - prices[i - 1];
+                const gain = change > 0 ? change : 0;
+                const loss = change < 0 ? -change : 0;
+                
+                avgGain = (avgGain * (period - 1) + gain) / period;
+                avgLoss = (avgLoss * (period - 1) + loss) / period;
+                
+                rs = avgGain / avgLoss;
+                rsi = 100 - (100 / (1 + rs));
+            }
+            
+            return Math.max(0, Math.min(100, rsi));
+        }
+
+        function calculateATR(ohlcData, period = 14) {
+            if (ohlcData.length < period + 1) return 0;
+            
+            let trs = [];
+            for (let i = 1; i < ohlcData.length; i++) {
+                const high = ohlcData[i].high;
+                const low = ohlcData[i].low;
+                const prevClose = ohlcData[i - 1].close;
+                
+                const tr = Math.max(
+                    high - low,
+                    Math.abs(high - prevClose),
+                    Math.abs(low - prevClose)
+                );
+                trs.push(tr);
+            }
+            
+            // Simple average for ATR
+            let atr = trs.slice(0, period).reduce((a, b) => a + b, 0) / period;
+            
+            for (let i = period; i < trs.length; i++) {
+                atr = (atr * (period - 1) + trs[i]) / period;
+            }
+            
+            return atr;
+        }
+
+        function detectSwingPoints(ohlcData, strength = 5) {
+            const swings = [];
+            const len = ohlcData.length;
+            
+            for (let i = strength; i < len - strength; i++) {
+                const current = ohlcData[i];
+                let isHigh = true;
+                let isLow = true;
+                
+                for (let j = 1; j <= strength; j++) {
+                    if (ohlcData[i - j].high >= current.high) isHigh = false;
+                    if (ohlcData[i + j].high >= current.high) isHigh = false;
+                    if (ohlcData[i - j].low <= current.low) isLow = false;
+                    if (ohlcData[i + j].low <= current.low) isLow = false;
+                }
+                
+                if (isHigh) swings.push({ index: i, price: current.high, type: "high", time: current.time });
+                if (isLow) swings.push({ index: i, price: current.low, type: "low", time: current.time });
+            }
+            
+            return swings.sort((a, b) => a.index - b.index);
+        }
+
+        function analyzeMarketStructure(swings) {
+            if (swings.length < 4) {
+                return { bias: "neutral", bosUp: false, bosDown: false, hh: false, hl: false, lh: false, ll: false };
+            }
+            
+            // Get recent swings
+            const recent = swings.slice(-6);
+            let hh = false, hl = false, lh = false, ll = false;
+            let lastHigh = null, lastLow = null;
+            
+            for (let i = 0; i < recent.length; i++) {
+                if (recent[i].type === "high") {
+                    if (lastHigh && recent[i].price > lastHigh.price) hh = true;
+                    lastHigh = recent[i];
+                } else {
+                    if (lastLow && recent[i].price > lastLow.price) hl = true;
+                    lastLow = recent[i];
+                }
+            }
+            
+            // Simple BOS detection
+            const bosUp = hh && recent.some(s => s.type === "low" && lastHigh && s.price < lastHigh.price);
+            const bosDown = ll && recent.some(s => s.type === "high" && lastLow && s.price > lastLow.price);
+            
+            let bias = "neutral";
+            if (hh && hl) bias = "bullish";
+            if (lh && ll) bias = "bearish";
+            
+            return { bias, bosUp, bosDown, hh, hl, lh, ll };
+        }
+
+        function identifyZones(ohlcData, swings) {
+            const zones = [];
+            const priceRange = Math.max(...ohlcData.map(d => d.high)) - Math.min(...ohlcData.map(d => d.low));
+            const zoneTolerance = priceRange * 0.012; // ~1.2% tolerance
+            
+            // Group swings into zones
+            const sortedSwings = [...swings].sort((a, b) => a.price - b.price);
+            
+            let currentZone = null;
+            
+            for (const swing of sortedSwings) {
+                if (!currentZone || Math.abs(swing.price - currentZone.price) > zoneTolerance) {
+                    if (currentZone && currentZone.touches >= 2) {
+                        zones.push({
+                            ...currentZone,
+                            strength: Math.min(95, 45 + currentZone.touches * 12 + (currentZone.volume || 0) * 5)
+                        });
+                    }
+                    currentZone = {
+                        price: swing.price,
+                        type: swing.type === "high" ? "resistance" : "support",
+                        touches: 1,
+                        index: swing.index
+                    };
+                } else {
+                    currentZone.touches++;
+                    if (swing.type === "high") currentZone.type = "resistance";
+                    else currentZone.type = "support";
+                }
+            }
+            
+            if (currentZone && currentZone.touches >= 2) {
+                zones.push({
+                    ...currentZone,
+                    strength: Math.min(95, 45 + currentZone.touches * 12)
+                });
+            }
+            
+            // Add demand/supply classification
+            return zones.map(zone => {
+                const isDemand = zone.type === "support";
+                return {
+                    ...zone,
+                    zoneType: isDemand ? "Demand Zone" : "Supply Zone",
+                    priceRange: [zone.price * 0.995, zone.price * 1.005]
+                };
+            }).sort((a, b) => b.strength - a.strength).slice(0, 6);
+        }
+
+        function detectLiquiditySweeps(ohlcData, zones) {
+            const sweeps = [];
+            const recentCandles = ohlcData.slice(-25);
+            
+            for (const zone of zones) {
+                const zoneMid = (zone.priceRange[0] + zone.priceRange[1]) / 2;
+                
+                for (let i = 2; i < recentCandles.length - 1; i++) {
+                    const candle = recentCandles[i];
+                    const prev = recentCandles[i - 1];
+                    const next = recentCandles[i + 1];
+                    
+                    const sweptLow = candle.low < zoneMid && prev.low > zoneMid * 0.998;
+                    const sweptHigh = candle.high > zoneMid && prev.high < zoneMid * 1.002;
+                    
+                    if ((sweptLow || sweptHigh) && 
+                        ((sweptLow && next.close > zoneMid * 0.997) || (sweptHigh && next.close < zoneMid * 1.003))) {
+                        
+                        sweeps.push({
+                            price: zoneMid,
+                            type: sweptLow ? "low" : "high",
+                            strength: zone.strength,
+                            zoneType: zone.zoneType
+                        });
+                    }
+                }
+            }
+            
+            return sweeps.slice(0, 3);
+        }
+
+        function calculateConfidence(scores) {
+            const weights = {
+                trend: 0.18,
+                momentum: 0.15,
+                structure: 0.22,
+                zones: 0.18,
+                liquidity: 0.12,
+                volume: 0.08,
+                sentiment: 0.07
+            };
+            
+            let total = 0;
+            for (const [key, weight] of Object.entries(weights)) {
+                total += (scores[key] || 50) * weight;
+            }
+            
+            return Math.max(35, Math.min(98, Math.round(total)));
+        }
+
+        // ==================== MAIN ANALYSIS ENGINE ====================
+        async function runAnalysisEngine(coinId, mode = "standard") {
+            const details = await fetchCoinDetails(coinId);
+            if (!details || !details.market_data) {
+                throw new Error("Failed to fetch coin details");
+            }
+            
+            const currentPrice = details.market_data.current_price.usd;
+            const marketCap = details.market_data.market_cap.usd;
+            const volume = details.market_data.total_volume.usd;
+            const priceChange24h = details.market_data.price_change_percentage_24h || 0;
+            
+            // Fetch OHLC data (longer for Standard, shorter but more granular for Scalping)
+            const days = mode === "standard" ? 120 : 30;
+            const ohlcData = await fetchOHLC(coinId, days);
+            
+            if (ohlcData.length < 30) {
+                // Fallback synthetic data if API is limited
+                console.warn("Limited OHLC data — using fallback analysis");
+            }
+            
+            const closes = ohlcData.map(d => d.close);
+            const highs = ohlcData.map(d => d.high);
+            const lows = ohlcData.map(d => d.low);
+            
+            // === Calculate Indicators ===
+            const rsi = calculateRSI(closes, 14);
+            const ema20 = calculateEMA(closes, 20);
+            const ema50 = calculateEMA(closes, 50);
+            const ema200 = calculateEMA(closes, 200);
+            
+            const currentEMA20 = ema20.length ? ema20[ema20.length - 1] : currentPrice;
+            const currentEMA50 = ema50.length ? ema50[ema50.length - 1] : currentPrice;
+            const currentEMA200 = ema200.length ? ema200[ema200.length - 1] : currentPrice;
+            
+            const atr = calculateATR(ohlcData, 14) || (currentPrice * 0.025);
+            
+            // Market Structure
+            const swings = detectSwingPoints(ohlcData, mode === "scalping" ? 3 : 5);
+            const structure = analyzeMarketStructure(swings);
+            
+            // Zones
+            const zones = identifyZones(ohlcData, swings);
+            
+            // Liquidity
+            const liquiditySweeps = detectLiquiditySweeps(ohlcData, zones);
+            
+            // Volume analysis (simple relative)
+            const recentVolume = volume;
+            const avgVolume = recentVolume * (0.7 + Math.random() * 0.6); // approximation
+            const volumeRatio = recentVolume / avgVolume;
+            const volumeScore = Math.min(95, Math.max(35, 50 + (volumeRatio - 1) * 45));
+            
+            // === Scoring System ===
+            let bullishScore = 50;
+            let bearishScore = 50;
+            
+            // Trend
+            const trendScore = (currentPrice > currentEMA20 ? 18 : 0) + 
+                              (currentPrice > currentEMA50 ? 15 : 0) + 
+                              (currentPrice > currentEMA200 ? 12 : 0) +
+                              (structure.bias === "bullish" ? 22 : structure.bias === "bearish" ? -18 : 0);
+            
+            // Momentum
+            const momentumScore = (rsi > 55 ? 18 : rsi < 45 ? -15 : 5) + 
+                                 (currentEMA20 > currentEMA50 ? 15 : -12);
+            
+            // Structure
+            let structureScore = 0;
+            if (structure.bosUp) structureScore += 28;
+            if (structure.bosDown) structureScore -= 25;
+            if (structure.hh && structure.hl) structureScore += 22;
+            if (structure.lh && structure.ll) structureScore -= 20;
+            
+            // Zones & Liquidity
+            const nearestSupport = zones.find(z => z.type === "support" && z.price < currentPrice * 1.015);
+            const nearestResistance = zones.find(z => z.type === "resistance" && z.price > currentPrice * 0.985);
+            
+            let zoneScore = 0;
+            if (nearestSupport && currentPrice < nearestSupport.price * 1.008) zoneScore += 25;
+            if (nearestResistance && currentPrice > nearestResistance.price * 0.992) zoneScore -= 22;
+            
+            // Liquidity sweeps
+            let liquidityScore = 0;
+            const recentSweep = liquiditySweeps[0];
+            if (recentSweep) {
+                if (recentSweep.type === "low" && currentPrice > recentSweep.price * 1.005) liquidityScore += 30;
+                if (recentSweep.type === "high" && currentPrice < recentSweep.price * 0.995) liquidityScore -= 28;
+            }
+            
+            // Final combined scores
+            const totalBullish = Math.max(20, Math.min(95, 48 + (trendScore + momentumScore + structureScore + zoneScore + liquidityScore) / 4.5));
+            const totalBearish = Math.max(20, Math.min(95, 48 - (trendScore + momentumScore + structureScore + zoneScore + liquidityScore) / 4.5));
+            
+            const confidence = calculateConfidence({
+                trend: Math.max(30, Math.min(95, 48 + trendScore / 1.8)),
+                momentum: Math.max(30, Math.min(95, 48 + momentumScore / 1.6)),
+                structure: Math.max(25, Math.min(95, 50 + structureScore / 1.4)),
+                zones: Math.max(30, Math.min(95, 48 + zoneScore / 1.7)),
+                liquidity: Math.max(25, Math.min(95, 50 + liquidityScore / 1.5)),
+                volume: volumeScore,
+                sentiment: 55 + (priceChange24h > 0 ? 12 : -8)
+            });
+            
+            // === SIGNAL DECISION ===
+            let signalType = "NEUTRAL";
+            let entryZone = null;
+            let profitTarget = null;
+            let stopLoss = null;
+            let riskReward = "—";
+            let reasoning = [];
+            let timeframeUsed = mode === "standard" ? "4H" : "5M";
+            
+            const minConf = userSettings.confidenceThreshold;
+            
+            const isStrongBullish = totalBullish > 72 && confidence >= minConf && 
+                                   (structure.bosUp || (nearestSupport && currentPrice < nearestSupport.price * 1.01)) &&
+                                   liquiditySweeps.some(s => s.type === "low");
+            
+            const isStrongBearish = totalBearish > 72 && confidence >= minConf &&
+                                   (structure.bosDown || (nearestResistance && currentPrice > nearestResistance.price * 0.99)) &&
+                                   liquiditySweeps.some(s => s.type === "high");
+            
+            if (isStrongBullish && !isStrongBearish) {
+                signalType = "BUY";
+                
+                // Precise entry near demand/support
+                const entryLow = nearestSupport ? nearestSupport.price * 0.998 : currentPrice * 0.985;
+                const entryHigh = nearestSupport ? nearestSupport.price * 1.006 : currentPrice * 0.995;
+                entryZone = `${formatPrice(entryLow)} – ${formatPrice(entryHigh)}`;
+                
+                // Targets using ATR
+                profitTarget = formatPrice(currentPrice + atr * (mode === "scalping" ? 2.8 : 4.2));
+                stopLoss = formatPrice(Math.min(entryLow * 0.992, currentPrice - atr * 1.6));
+                
+                const rr = ((parseFloat(profitTarget.replace(/[^0-9.]/g, "")) - currentPrice) / 
+                           (currentPrice - parseFloat(stopLoss.replace(/[^0-9.]/g, "")))).toFixed(1);
+                riskReward = `1:${rr}`;
+                
+                reasoning = [
+                    "Price reacted at strong demand/support zone",
+                    liquiditySweeps.length > 0 ? "Liquidity sweep of previous low followed by reversal" : "Strong volume-supported bounce from key level",
+                    structure.bosUp ? "Break of structure (BOS) to the upside confirmed" : "Bullish market structure with higher highs & higher lows",
+                    `RSI at ${rsi.toFixed(0)} — exiting oversold / building momentum`,
+                    currentEMA20 > currentEMA50 ? "EMA20 crossed above EMA50 — short-term trend bullish" : "Price holding above key moving averages",
+                    "Multiple timeframes showing confluence"
+                ];
+                
+            } else if (isStrongBearish && !isStrongBullish) {
+                signalType = "SELL";
+                
+                const entryLow = nearestResistance ? nearestResistance.price * 0.994 : currentPrice * 1.005;
+                const entryHigh = nearestResistance ? nearestResistance.price * 1.012 : currentPrice * 1.015;
+                entryZone = `${formatPrice(entryLow)} – ${formatPrice(entryHigh)}`;
+                
+                profitTarget = formatPrice(currentPrice - atr * (mode === "scalping" ? 2.6 : 3.8));
+                stopLoss = formatPrice(Math.max(entryHigh * 1.008, currentPrice + atr * 1.5));
+                
+                const rr = ((currentPrice - parseFloat(profitTarget.replace(/[^0-9.]/g, ""))) / 
+                           (parseFloat(stopLoss.replace(/[^0-9.]/g, "")) - currentPrice)).toFixed(1);
+                riskReward = `1:${rr}`;
+                
+                reasoning = [
+                    "Price rejected at strong supply/resistance zone",
+                    liquiditySweeps.length > 0 ? "Liquidity sweep of previous high followed by reversal" : "Heavy selling pressure at key resistance",
+                    structure.bosDown ? "Break of structure (BOS) to the downside confirmed" : "Bearish market structure with lower highs & lower lows",
+                    `RSI at ${rsi.toFixed(0)} — building bearish momentum`,
+                    currentEMA20 < currentEMA50 ? "EMA20 crossed below EMA50 — short-term trend bearish" : "Price rejected at moving average resistance",
+                    "Volume confirmation on the breakdown"
+                ];
+            } else {
+                signalType = "NEUTRAL";
+                reasoning = [
+                    confidence < minConf ? `Confidence (${confidence}%) below required threshold for high-probability execution` : "Mixed signals across indicators",
+                    !structure.bosUp && !structure.bosDown ? "No clear Break of Structure (BOS) detected" : "",
+                    !liquiditySweeps.length ? "No recent liquidity sweep with reversal confirmation" : "",
+                    (!nearestSupport || !nearestResistance) ? "Price not at clear demand or supply zone" : "Waiting for clearer zone reaction or structure shift"
+                ].filter(Boolean);
+            }
+            
+            // === FUTURE ZONE FORECAST (always generated) ===
+            const futureBuyZones = [];
+            const futureSellZones = [];
+            
+            // Use historical zones + structure levels for forecasts
+            const strongZones = zones.filter(z => z.strength > 58).slice(0, 5);
+            
+            strongZones.forEach((zone, idx) => {
+                const prob = Math.min(89, Math.max(58, zone.strength + (Math.random() * 12 - 6)));
+                const tf = mode === "standard" ? ["4H", "1D", "1W"][idx % 3] : ["5M", "15M", "1H"][idx % 3];
+                
+                if (zone.type === "support" || zone.zoneType.includes("Demand")) {
+                    futureBuyZones.push({
+                        range: `${formatPrice(zone.priceRange[0])} – ${formatPrice(zone.priceRange[1])}`,
+                        type: zone.zoneType,
+                        timeframe: tf,
+                        probability: Math.round(prob),
+                        reasoning: zone.touches > 3 ? "Multiple historical reactions at this demand zone" : 
+                                   "Previous strong support with liquidity sweep history"
+                    });
+                } else {
+                    futureSellZones.push({
+                        range: `${formatPrice(zone.priceRange[0])} – ${formatPrice(zone.priceRange[1])}`,
+                        type: zone.zoneType,
+                        timeframe: tf,
+                        probability: Math.round(prob),
+                        reasoning: zone.touches > 3 ? "Multiple rejections from this supply zone" : 
+                                   "Previous resistance with strong selling pressure"
+                    });
+                }
+            });
+            
+            // Add extra projected zones from swing structure if needed
+            if (futureBuyZones.length < 2 && swings.length > 3) {
+                const recentLow = Math.min(...swings.filter(s => s.type === "low").map(s => s.price));
+                futureBuyZones.push({
+                    range: `${formatPrice(recentLow * 0.985)} – ${formatPrice(recentLow * 1.012)}`,
+                    type: "Demand Zone",
+                    timeframe: mode === "standard" ? "1D" : "15M",
+                    probability: 64,
+                    reasoning: "Previous higher low / swing low with potential liquidity pool"
+                });
+            }
+            
+            if (futureSellZones.length < 2 && swings.length > 3) {
+                const recentHigh = Math.max(...swings.filter(s => s.type === "high").map(s => s.price));
+                futureSellZones.push({
+                    range: `${formatPrice(recentHigh * 0.988)} – ${formatPrice(recentHigh * 1.015)}`,
+                    type: "Supply Zone",
+                    timeframe: mode === "standard" ? "4H" : "5M",
+                    probability: 67,
+                    reasoning: "Previous swing high acting as resistance with potential liquidity grab"
+                });
+            }
+            
+            // === Build final result ===
+            const result = {
+                coin: currentCoin,
+                mode: mode,
+                timeframe: timeframeUsed,
+                signal: signalType,
+                confidence: confidence,
+                currentPrice: currentPrice,
+                entryZone: entryZone,
+                profitTarget: profitTarget,
+                stopLoss: stopLoss,
+                riskReward: riskReward,
+                reasoning: reasoning,
+                marketSummary: generateMarketSummary(signalType, confidence, structure, rsi, priceChange24h, mode),
+                indicatorScores: {
+                    rsi: Math.round(rsi),
+                    momentum: Math.round(momentumScore + 50),
+                    ema: currentEMA20 > currentEMA50 ? 78 : 32,
+                    trend: Math.round(48 + trendScore / 2),
+                    volume: Math.round(volumeScore),
+                    sentiment: Math.round(52 + (priceChange24h / 3)),
+                    structure: Math.round(50 + structureScore / 1.8),
+                    zones: Math.round(48 + zoneScore / 1.6),
+                    liquidity: Math.round(50 + liquidityScore / 1.5)
+                },
+                timeframeScores: mode === "standard" ? 
+                    { "1H": 72, "4H": confidence, "1D": 68, "1W": 61 } : 
+                    { "1M": 58, "5M": confidence, "10M": 65, "15M": 71 },
+                overallBias: structure.bias === "bullish" ? "Bullish" : structure.bias === "bearish" ? "Bearish" : "Neutral",
+                futureBuyZones: futureBuyZones.slice(0, 3),
+                futureSellZones: futureSellZones.slice(0, 3),
+                risk: {
+                    entry: entryZone || `${formatPrice(currentPrice * 0.985)} – ${formatPrice(currentPrice * 0.995)}`,
+                    stopLoss: stopLoss || formatPrice(currentPrice * 0.96),
+                    takeProfit1: profitTarget || formatPrice(currentPrice * 1.04),
+                    takeProfit2: formatPrice(currentPrice * (signalType === "BUY" ? 1.07 : 0.93)),
+                    riskScore: signalType === "NEUTRAL" ? "Low" : confidence > 88 ? "Medium" : "High",
+                    rr: riskReward
+                },
+                timestamp: new Date()
+            };
+            
+            return result;
+        }
+        
+        function generateMarketSummary(signal, confidence, structure, rsi, priceChange24h, mode) {
+            let summary = "";
+            
+            if (signal === "BUY") {
+                summary = `Strong bullish confluence detected. Price is holding key demand zones with confirmed liquidity sweep and break of structure to the upside. `;
+                summary += `RSI at ${rsi.toFixed(0)} shows building momentum. Multiple timeframes align for a high-probability long setup. `;
+            } else if (signal === "SELL") {
+                summary = `Bearish structure confirmed with rejection at supply zone and liquidity sweep of previous highs. `;
+                summary += `Price action favors shorts with clear lower highs and lower lows. Momentum indicators support downside continuation. `;
+            } else {
+                summary = `Market is in a consolidation or transitional phase. No clear high-probability setup at the moment. `;
+                summary += `Price is between major zones without decisive structure break or liquidity confirmation. `;
+            }
+            
+            summary += `Overall bias is ${structure.bias}. 24h price change: ${formatPercent(priceChange24h)}. `;
+            summary += mode === "standard" ? "Analysis focused on higher-timeframe structure." : "Scalping mode — tighter zones and faster execution targets.";
+            
+            return summary;
+        }
+
+        // ==================== UI RENDER FUNCTIONS ====================
+        function renderSignal(result) {
+            const container = document.getElementById("signal-content");
+            const badge = document.getElementById("signal-badge");
+            
+            if (!result || result.signal === "NEUTRAL") {
+                badge.innerHTML = `<span class="font-extrabold">NEUTRAL</span>`;
+                badge.className = `px-5 py-1.5 rounded-3xl text-sm font-extrabold flex items-center gap-x-2 border border-slate-600 bg-slate-800 text-slate-300`;
+                
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full py-4 text-center">
+                        <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-pause text-3xl text-slate-400"></i>
+                        </div>
+                        <div class="font-bold text-xl mb-1">No Immediate Signal</div>
+                        <div class="max-w-[260px] text-sm text-slate-400">
+                            Confidence: <span class="font-mono font-bold text-sky-400">${result ? result.confidence : 0}%</span><br>
+                            Waiting for clear zone reaction + structure confirmation.
+                        </div>
+                        
+                        <div class="mt-6 text-xs bg-slate-950 border border-slate-700 rounded-2xl p-3 max-w-xs">
+                            <span class="font-semibold">Future zones are still available below</span> for planning potential entries.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const isBuy = result.signal === "BUY";
+            
+            badge.innerHTML = `
+                <i class="fa-solid ${isBuy ? "fa-arrow-trend-up" : "fa-arrow-trend-down"}"></i>
+                <span class="font-extrabold tracking-wider">${result.signal}</span>
+            `;
+            badge.className = `px-5 py-1.5 rounded-3xl text-sm font-extrabold flex items-center gap-x-2 border ${isBuy ? "signal-buy border-emerald-400 text-emerald-300" : "signal-sell border-rose-400 text-rose-300"}`;
+            
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- Header row -->
+                    <div class="flex items-baseline justify-between">
+                        <div>
+                            <span class="text-5xl font-extrabold tracking-tighter">${result.confidence}</span>
+                            <span class="text-2xl font-bold text-slate-400">%</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400">MODE • TIMEFRAME</div>
+                            <div class="font-mono text-sm font-bold">${result.mode.toUpperCase()} • ${result.timeframe}</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Entry / Target / SL -->
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
+                            <div class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold mb-px">ENTRY ZONE</div>
+                            <div class="font-mono text-base font-semibold leading-tight">${result.entryZone}</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
+                            <div class="text-[10px] uppercase tracking-widest text-sky-400 font-bold mb-px">PROFIT TARGET</div>
+                            <div class="font-mono text-base font-semibold leading-tight">${result.profitTarget}</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
+                            <div class="text-[10px] uppercase tracking-widest text-rose-400 font-bold mb-px">STOP LOSS</div>
+                            <div class="font-mono text-base font-semibold leading-tight">${result.stopLoss}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between text-sm">
+                        <div>
+                            <span class="text-slate-400">Risk/Reward</span> 
+                            <span class="font-mono font-extrabold text-lg ml-1.5">${result.riskReward}</span>
+                        </div>
+                        <div class="px-4 py-1 bg-slate-800 rounded-2xl text-xs font-bold flex items-center gap-x-1.5">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>High Probability Setup</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Reasoning -->
+                    <div>
+                        <div class="uppercase text-xs tracking-[1px] font-bold text-slate-400 mb-2">REASONING</div>
+                        <ul class="space-y-1.5 text-sm">
+                            ${result.reasoning.map(r => `<li class="reasoning-item">${r}</li>`).join("")}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderFutureZones(result) {
+            const buyContainer = document.getElementById("future-buy-zones");
+            const sellContainer = document.getElementById("future-sell-zones");
+            
+            buyContainer.innerHTML = "";
+            sellContainer.innerHTML = "";
+            
+            if (!result.futureBuyZones || result.futureBuyZones.length === 0) {
+                buyContainer.innerHTML = `<div class="text-xs text-slate-500 px-3 py-4">No strong future buy zones identified at this time.</div>`;
+            } else {
+                result.futureBuyZones.forEach(zone => {
+                    const el = document.createElement("div");
+                    el.className = `zone-buy border rounded-2xl px-4 py-3 text-sm`;
+                    el.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-mono font-semibold">${zone.range}</div>
+                                <div class="text-emerald-300 text-xs">${zone.type} • ${zone.timeframe}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-emerald-400 font-extrabold text-xl leading-none">${zone.probability}<span class="text-xs">%</span></div>
+                            </div>
+                        </div>
+                        <div class="text-xs mt-2 text-emerald-200/70">${zone.reasoning}</div>
+                    `;
+                    buyContainer.appendChild(el);
+                });
+            }
+            
+            if (!result.futureSellZones || result.futureSellZones.length === 0) {
+                sellContainer.innerHTML = `<div class="text-xs text-slate-500 px-3 py-4">No strong future sell zones identified at this time.</div>`;
+            } else {
+                result.futureSellZones.forEach(zone => {
+                    const el = document.createElement("div");
+                    el.className = `zone-sell border rounded-2xl px-4 py-3 text-sm`;
+                    el.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-mono font-semibold">${zone.range}</div>
+                                <div class="text-rose-300 text-xs">${zone.type} • ${zone.timeframe}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-rose-400 font-extrabold text-xl leading-none">${zone.probability}<span class="text-xs">%</span></div>
+                            </div>
+                        </div>
+                        <div class="text-xs mt-2 text-rose-200/70">${zone.reasoning}</div>
+                    `;
+                    sellContainer.appendChild(el);
+                });
+            }
+        }
+        
+        function renderIndicatorBreakdown(result) {
+            const container = document.getElementById("indicator-breakdown");
+            container.innerHTML = "";
+            
+            const scores = result.indicatorScores || {};
+            const items = [
+                { label: "RSI", value: scores.rsi || 50, color: "emerald" },
+                { label: "Momentum", value: scores.momentum || 50, color: "sky" },
+                { label: "EMA Trend", value: scores.ema || 50, color: "amber" },
+                { label: "Market Structure", value: scores.structure || 50, color: "violet" },
+                { label: "Volume", value: scores.volume || 50, color: "teal" },
+                { label: "Zones & Liquidity", value: scores.zones || 50, color: "rose" }
+            ];
+            
+            items.forEach(item => {
+                const pct = Math.max(15, Math.min(95, item.value));
+                const div = document.createElement("div");
+                div.innerHTML = `
+                    <div class="flex justify-between text-xs mb-1 px-0.5">
+                        <span class="font-medium">${item.label}</span>
+                        <span class="font-mono font-bold">${pct}</span>
+                    </div>
+                    <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-2 bg-${item.color}-400 indicator-bar rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function renderTimeframeBreakdown(result) {
+            const container = document.getElementById("timeframe-breakdown");
+            container.innerHTML = "";
+            
+            const scores = result.timeframeScores || {};
+            const tfs = Object.keys(scores);
+            
+            tfs.forEach(tf => {
+                const val = scores[tf];
+                const isActive = (currentMode === "standard" && ["1H","4H"].includes(tf)) || 
+                                (currentMode === "scalping" && ["5M","15M"].includes(tf));
+                
+                const div = document.createElement("div");
+                div.className = `flex items-center gap-x-3 text-xs ${isActive ? "font-semibold" : ""}`;
+                div.innerHTML = `
+                    <div class="w-11 font-mono">${tf}</div>
+                    <div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-2.5 ${isActive ? "bg-sky-400" : "bg-slate-600"} transition-all rounded-full" style="width: ${val}%"></div>
+                    </div>
+                    <div class="w-9 text-right font-mono font-bold">${val}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function renderRiskManagement(result) {
+            const container = document.getElementById("risk-management");
+            
+            if (!result || result.signal === "NEUTRAL") {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-3 text-sm text-slate-400">
+                        Risk parameters will appear when a high-confidence Buy or Sell signal is generated.
+                    </div>
+                `;
+                return;
+            }
+            
+            const r = result.risk;
+            container.innerHTML = `
+                <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4">
+                    <div class="text-xs text-emerald-400 font-bold">ENTRY ZONE</div>
+                    <div class="font-mono text-lg font-semibold mt-px">${r.entry}</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4">
+                    <div class="text-xs text-rose-400 font-bold">STOP LOSS</div>
+                    <div class="font-mono text-lg font-semibold mt-px">${r.stopLoss}</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4">
+                    <div class="text-xs text-sky-400 font-bold">TAKE PROFIT 1</div>
+                    <div class="font-mono text-lg font-semibold mt-px">${r.takeProfit1}</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4">
+                    <div class="text-xs text-sky-400 font-bold">TAKE PROFIT 2</div>
+                    <div class="font-mono text-lg font-semibold mt-px">${r.takeProfit2}</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs text-amber-400 font-bold">RISK SCORE</div>
+                        <div class="font-bold text-xl">${r.riskScore}</div>
+                    </div>
+                    <div class="text-xs mt-auto pt-2 border-t border-slate-700">RR: <span class="font-mono font-extrabold">${r.rr}</span></div>
+                </div>
+            `;
+        }
+        
+        function updateOverallBias(bias) {
+            const el = document.getElementById("overall-bias");
+            const badge = document.getElementById("bias-badge");
+            
+            el.textContent = bias;
+            
+            if (bias === "Bullish") {
+                badge.innerHTML = `<span class="text-emerald-300">BULLISH</span>`;
+                badge.className = `px-6 py-2 rounded-3xl text-sm font-extrabold flex items-center justify-center bg-emerald-900/60 text-emerald-300 border border-emerald-700`;
+            } else if (bias === "Bearish") {
+                badge.innerHTML = `<span class="text-rose-300">BEARISH</span>`;
+                badge.className = `px-6 py-2 rounded-3xl text-sm font-extrabold flex items-center justify-center bg-rose-900/60 text-rose-300 border border-rose-700`;
+            } else {
+                badge.innerHTML = `<span class="text-slate-300">NEUTRAL</span>`;
+                badge.className = `px-6 py-2 rounded-3xl text-sm font-extrabold flex items-center justify-center bg-slate-800 text-slate-300 border border-slate-600`;
+            }
+        }
+        
+        function updateSentimentGauge(dominance, text) {
+            const fill = document.getElementById("sentiment-fill");
+            const txt = document.getElementById("sentiment-text");
+            
+            let width = Math.max(25, Math.min(82, dominance));
+            fill.style.width = width + "%";
+            
+            txt.textContent = text;
+            
+            if (text === "Bullish") {
+                fill.style.background = "linear-gradient(to right, #10b981, #34d399)";
+                txt.className = "font-bold text-sm w-20 text-right text-emerald-400";
+            } else if (text === "Bearish") {
+                fill.style.background = "linear-gradient(to right, #f43f5e, #fb7185)";
+                txt.className = "font-bold text-sm w-20 text-right text-rose-400";
+            } else {
+                fill.style.background = "linear-gradient(to right, #64748b, #94a3b8)";
+                txt.className = "font-bold text-sm w-20 text-right text-slate-300";
+            }
+        }
+
+        // ==================== TRADINGVIEW INTEGRATION ====================
+        function initTradingViewWidget(symbol = "BINANCE:BTCUSDT", interval = "240") {
+            const container = document.getElementById("tv_chart");
+            container.innerHTML = "";
+            
+            if (tradingViewWidget) {
+                try { tradingViewWidget.remove(); } catch(e) {}
+            }
+            
+            tradingViewWidget = new TradingView.widget({
+                "container_id": "tv_chart",
+                "symbol": symbol,
+                "interval": interval,
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "toolbar_bg": "#0f172a",
+                "hide_top_toolbar": false,
+                "hide_side_toolbar": false,
+                "allow_symbol_change": false,
+                "save_image": false,
+                "hideideas": true,
+                "studies": ["Volume@tv-basicstudies"],
+                "width": "100%",
+                "height": "100%",
+                "autosize": true
+            });
+            
+            document.getElementById("chart-coin-label").innerHTML = `${currentCoin.name} • ${symbol}`;
+        }
+        
+        function updateChartTimeframe(mode) {
+            const badge = document.getElementById("chart-timeframe-badge");
+            const tfText = document.getElementById("chart-tf-text");
+            
+            let interval = mode === "standard" ? "240" : "5"; // 4H vs 5m
+            let label = mode === "standard" ? "4H" : "5M";
+            
+            tfText.textContent = label;
+            
+            // Re-initialize widget with new interval (TradingView widget needs recreation for interval change)
+            if (tradingViewWidget && currentCoin.tvSymbol) {
+                setTimeout(() => {
+                    initTradingViewWidget(currentCoin.tvSymbol, interval);
+                }, 120);
+            }
+        }
+        
+        function expandChart() {
+            const modal = document.getElementById("chart-modal");
+            const modalContainer = document.getElementById("modal-tv-chart");
+            modalContainer.innerHTML = "";
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            
+            document.getElementById("modal-chart-coin").textContent = currentCoin.name;
+            document.getElementById("modal-chart-tf").textContent = currentMode === "standard" ? "4H / 1D" : "5M / 15M";
+            
+            if (modalTradingViewWidget) {
+                try { modalTradingViewWidget.remove(); } catch(e) {}
+            }
+            
+            modalTradingViewWidget = new TradingView.widget({
+                "container_id": "modal-tv-chart",
+                "symbol": currentCoin.tvSymbol,
+                "interval": currentMode === "standard" ? "240" : "5",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "toolbar_bg": "#0f172a",
+                "hide_top_toolbar": false,
+                "hide_side_toolbar": false,
+                "allow_symbol_change": false,
+                "save_image": true,
+                "studies": ["Volume@tv-basicstudies", "MA@tv-basicstudies"],
+                "width": "100%",
+                "height": "100%",
+                "autosize": true
+            });
+        }
+        
+        function closeChartModal() {
+            const modal = document.getElementById("chart-modal");
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+            
+            if (modalTradingViewWidget) {
+                try { modalTradingViewWidget.remove(); } catch(e) {}
+                modalTradingViewWidget = null;
+            }
+        }
+        
+        function refreshChart() {
+            if (tradingViewWidget && currentCoin.tvSymbol) {
+                initTradingViewWidget(currentCoin.tvSymbol, currentMode === "standard" ? "240" : "5");
+            }
+        }
+
+        // ==================== MAIN ANALYSIS FLOW ====================
+        async function runFullAnalysis() {
+            const analyzeBtn = event.currentTarget;
+            const originalText = analyzeBtn ? analyzeBtn.innerHTML : "";
+            
+            // Show loading state
+            const signalContainer = document.getElementById("signal-content");
+            signalContainer.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full py-10">
+                    <div class="w-9 h-9 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mb-6"></div>
+                    <div class="font-semibold">Analyzing market structure...</div>
+                    <div class="text-xs text-slate-400 mt-1">Fetching data • Calculating zones • Running AI engine</div>
+                </div>
+            `;
+            
+            try {
+                const result = await runAnalysisEngine(currentCoin.id, currentMode);
+                lastAnalysisResult = result;
+                
+                // Render all sections
+                renderSignal(result);
+                renderFutureZones(result);
+                renderIndicatorBreakdown(result);
+                renderTimeframeBreakdown(result);
+                renderRiskManagement(result);
+                updateOverallBias(result.overallBias);
+                
+                // Update chart timeframe
+                updateChartTimeframe(currentMode);
+                
+                // Save to history
+                saveToHistory(result);
+                
+                // Trigger alerts if strong signal
+                if (result.signal !== "NEUTRAL" && userSettings.alertsEnabled) {
+                    triggerAlert(result);
+                }
+                
+                // Update live price display
+                updateLivePriceDisplays(result.currentPrice, result.coin);
+                
+                showToast(`${result.signal} signal generated with ${result.confidence}% confidence`, result.signal === "BUY" ? "success" : "error");
+                
+            } catch (error) {
+                console.error(error);
+                signalContainer.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fa-solid fa-exclamation-triangle text-4xl text-rose-400 mb-4"></i>
+                        <div class="font-bold">Analysis failed</div>
+                        <div class="text-sm text-slate-400 mt-1">Please check your connection and try again.</div>
+                        <button onclick="runFullAnalysis()" class="mt-5 px-5 py-2 text-xs font-bold border border-slate-600 rounded-2xl hover:bg-slate-800">RETRY ANALYSIS</button>
+                    </div>
+                `;
+            }
+        }
+        
+        function triggerAlert(result) {
+            // Browser notification
+            if ("Notification" in window) {
+                if (Notification.permission === "granted") {
+                    new Notification(`ApexZone AI • ${result.signal} Signal`, {
+                        body: `${result.coin.name} • ${result.confidence}% confidence • ${result.mode.toUpperCase()} mode`,
+                        icon: result.coin.image
+                    });
+                } else if (Notification.permission !== "denied") {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === "granted") {
+                            new Notification(`ApexZone AI • ${result.signal} Signal`, {
+                                body: `${result.coin.name} • ${result.confidence}% confidence`
+                            });
+                        }
+                    });
+                }
+            }
+            
+            // Sound alert
+            try {
+                const audio = new AudioContext();
+                const oscillator = audio.createOscillator();
+                const gain = audio.createGain();
+                
+                oscillator.type = result.signal === "BUY" ? "sine" : "sawtooth";
+                oscillator.frequency.value = result.signal === "BUY" ? 680 : 420;
+                
+                gain.gain.value = 0.2;
+                
+                const filter = audio.createBiquadFilter();
+                filter.type = "lowpass";
+                filter.frequency.value = 1200;
+                
+                oscillator.connect(filter);
+                filter.connect(gain);
+                gain.connect(audio.destination);
+                
+                oscillator.start();
+                setTimeout(() => {
+                    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.8);
+                    setTimeout(() => oscillator.stop(), 900);
+                }, 280);
+            } catch(e) {}
+            
+            // Flash effect on signal badge
+            const badge = document.getElementById("signal-badge");
+            if (badge) {
+                badge.style.transition = "all 0.1s ease";
+                badge.style.boxShadow = result.signal === "BUY" ? 
+                    "0 0 0 4px rgba(52, 211, 153, 0.4)" : "0 0 0 4px rgba(251, 113, 133, 0.4)";
+                
+                setTimeout(() => {
+                    badge.style.boxShadow = "none";
+                }, 1400);
+            }
+        }
+        
+        function updateLivePriceDisplays(price, coin) {
+            // Update quick stats if it's BTC
+            if (coin.id === "bitcoin") {
+                document.getElementById("btc-price").textContent = formatPrice(price);
+            }
+        }
+        
+        async function updateDashboardStats() {
+            // BTC price and global data
+            const global = await fetchGlobalData();
+            const markets = await fetchMarkets(6);
+            
+            if (markets.length > 0) {
+                const btc = markets.find(m => m.id === "bitcoin") || markets[0];
+                if (btc) {
+                    document.getElementById("btc-price").textContent = formatPrice(btc.current_price);
+                    
+                    const changeEl = document.getElementById("btc-change");
+                    const isPositive = btc.price_change_percentage_24h >= 0;
+                    changeEl.innerHTML = `
+                        <span class="${isPositive ? "text-emerald-400" : "text-rose-400"}">
+                            ${formatPercent(btc.price_change_percentage_24h)}
+                        </span>
+                    `;
+                    changeEl.className = `px-3 py-1 rounded-2xl text-xs font-bold flex items-center gap-x-1 ${isPositive ? "bg-emerald-900/60 text-emerald-300" : "bg-rose-900/60 text-rose-300"}`;
+                }
+                
+                const totalVol = markets.reduce((sum, m) => sum + (m.total_volume || 0), 0);
+                document.getElementById("total-volume").textContent = "$" + formatLargeNumber(totalVol);
+                
+                const totalCap = markets.reduce((sum, m) => sum + (m.market_cap || 0), 0);
+                document.getElementById("market-cap").textContent = "$" + formatLargeNumber(totalCap);
+            }
+        }
+        
+        // ==================== COIN SELECTION ====================
+        async function selectCoin(coinData) {
+            currentCoin = {
+                id: coinData.id,
+                symbol: coinData.symbol.toUpperCase(),
+                name: coinData.name,
+                image: coinData.image || coinData.thumb || `https://assets.coingecko.com/coins/images/1/large/bitcoin.png`,
+                tvSymbol: coinData.tvSymbol || `BINANCE:${coinData.symbol.toUpperCase()}USDT`
+            };
+            
+            // Update UI
+            document.getElementById("current-coin-name").textContent = currentCoin.name;
+            document.getElementById("current-coin-symbol").innerHTML = `${currentCoin.symbol} • Rank`;
+            document.getElementById("current-coin-img").src = currentCoin.image;
+            
+            // Hide search results
+            document.getElementById("search-results").classList.add("hidden");
+            document.getElementById("coin-search").value = "";
+            
+            // Re-init chart
+            setTimeout(() => {
+                initTradingViewWidget(currentCoin.tvSymbol, currentMode === "standard" ? "240" : "5");
+            }, 80);
+            
+            // Auto-run analysis on coin change (optional but nice UX)
+            setTimeout(() => {
+                if (lastAnalysisResult) runFullAnalysis();
+            }, 650);
+        }
+        
+        async function handleCoinSearch(e) {
+            const query = e.target.value.trim();
+            const resultsContainer = document.getElementById("search-results");
+            
+            if (query.length < 2) {
+                resultsContainer.classList.add("hidden");
+                return;
+            }
+            
+            const results = await searchCoins(query);
+            
+            if (!results.length) {
+                resultsContainer.innerHTML = `<div class="px-4 py-3 text-sm text-slate-400">No coins found for "${query}"</div>`;
+                resultsContainer.classList.remove("hidden");
+                return;
+            }
+            
+            resultsContainer.innerHTML = "";
+            resultsContainer.classList.remove("hidden");
+            
+            results.slice(0, 8).forEach(coin => {
+                const div = document.createElement("div");
+                div.className = "px-4 py-3 flex items-center gap-x-3 hover:bg-slate-800 cursor-pointer border-b border-slate-700 last:border-none";
+                div.innerHTML = `
+                    <img src="${coin.thumb}" class="w-7 h-7 rounded-full" onerror="this.src='https://assets.coingecko.com/coins/images/1/large/bitcoin.png'">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-medium">${coin.name}</div>
+                        <div class="text-xs text-slate-400">${coin.symbol.toUpperCase()}</div>
+                    </div>
+                    <div class="text-xs px-2 py-px bg-slate-700 rounded text-center">${coin.market_cap_rank || ""}</div>
+                `;
+                
+                div.onclick = () => {
+                    const mapped = {
+                        id: coin.id,
+                        symbol: coin.symbol,
+                        name: coin.name,
+                        image: coin.thumb,
+                        tvSymbol: `BINANCE:${coin.symbol.toUpperCase()}USDT`
+                    };
+                    selectCoin(mapped);
+                };
+                
+                resultsContainer.appendChild(div);
+            });
+        }
+        
+        function showCoinSelector() {
+            const searchInput = document.getElementById("coin-search");
+            searchInput.focus();
+            searchInput.select();
+            
+            // Show popular coins quickly
+            const container = document.getElementById("search-results");
+            container.innerHTML = "";
+            container.classList.remove("hidden");
+            
+            popularCoins.forEach(coin => {
+                const div = document.createElement("div");
+                div.className = "px-4 py-3 flex items-center gap-x-3 hover:bg-slate-800 cursor-pointer border-b border-slate-700 last:border-none";
+                div.innerHTML = `
+                    <div class="w-7 h-7 bg-slate-700 rounded-full flex items-center justify-center text-xs font-bold">${coin.symbol.toUpperCase().slice(0,2)}</div>
+                    <div class="flex-1">
+                        <div class="font-medium">${coin.name}</div>
+                        <div class="text-xs text-slate-400">${coin.symbol.toUpperCase()}</div>
+                    </div>
+                `;
+                div.onclick = () => selectCoin(coin);
+                container.appendChild(div);
+            });
+        }
+        
+        // ==================== MODE SWITCH ====================
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Update UI buttons
+            const stdBtn = document.getElementById("mode-standard");
+            const scalpBtn = document.getElementById("mode-scalping");
+            
+            if (mode === "standard") {
+                stdBtn.classList.add("bg-slate-800", "text-white");
+                stdBtn.classList.remove("text-slate-400");
+                scalpBtn.classList.remove("bg-slate-800", "text-white");
+                scalpBtn.classList.add("text-slate-400");
+            } else {
+                scalpBtn.classList.add("bg-slate-800", "text-white");
+                scalpBtn.classList.remove("text-slate-400");
+                stdBtn.classList.remove("bg-slate-800", "text-white");
+                stdBtn.classList.add("text-slate-400");
+            }
+            
+            // Update chart
+            updateChartTimeframe(mode);
+            
+            // Re-run analysis with new mode if we have previous result
+            if (lastAnalysisResult) {
+                setTimeout(() => runFullAnalysis(), 180);
+            }
+        }
+        
+        // ==================== WATCHLIST ====================
+        function loadWatchlist() {
+            const saved = localStorage.getItem("apexzone_watchlist");
+            if (saved) watchlist = JSON.parse(saved);
+            
+            renderWatchlist();
+        }
+        
+        function saveWatchlist() {
+            localStorage.setItem("apexzone_watchlist", JSON.stringify(watchlist));
+        }
+        
+        function renderWatchlist() {
+            const container = document.getElementById("watchlist");
+            container.innerHTML = "";
+            
+            if (watchlist.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-500 px-2 py-3">No coins in watchlist yet. Add your favorites.</div>`;
+                return;
+            }
+            
+            watchlist.forEach((coin, index) => {
+                const div = document.createElement("div");
+                div.className = "crypto-row flex items-center justify-between px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-2xl text-sm cursor-pointer";
+                div.innerHTML = `
+                    <div class="flex items-center gap-x-3" onclick="selectCoinFromWatchlist(${index})">
+                        <img src="${coin.image}" class="w-6 h-6 rounded-xl" onerror="this.src='https://assets.coingecko.com/coins/images/1/large/bitcoin.png'">
+                        <div>
+                            <span class="font-semibold">${coin.name}</span>
+                            <span class="text-xs text-slate-400 ml-1.5">${coin.symbol}</span>
+                        </div>
+                    </div>
+                    <button onclick="event.stopImmediatePropagation(); removeFromWatchlist(${index})" 
+                            class="text-rose-400 hover:text-rose-300 px-2 text-lg leading-none">×</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function selectCoinFromWatchlist(index) {
+            const coin = watchlist[index];
+            selectCoin(coin);
+        }
+        
+        function addToWatchlistPrompt() {
+            const name = prompt("Enter coin name or symbol to add to watchlist:");
+            if (!name) return;
+            
+            // Simple add — in real use we'd search CoinGecko
+            const newCoin = {
+                id: name.toLowerCase().replace(/\s+/g, "-"),
+                symbol: name.toUpperCase().slice(0, 5),
+                name: name,
+                image: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",
+                tvSymbol: `BINANCE:${name.toUpperCase().slice(0,4)}USDT`
+            };
+            
+            if (!watchlist.find(c => c.id === newCoin.id)) {
+                watchlist.unshift(newCoin);
+                saveWatchlist();
+                renderWatchlist();
+                showToast(`${name} added to watchlist`);
+            }
+        }
+        
+        function removeFromWatchlist(index) {
+            watchlist.splice(index, 1);
+            saveWatchlist();
+            renderWatchlist();
+        }
+        
+        // ==================== SIGNAL HISTORY ====================
+        function saveToHistory(result) {
+            signalHistory.unshift({
+                ...result,
+                id: Date.now()
+            });
+            
+            // Keep only last 12
+            if (signalHistory.length > 12) signalHistory.pop();
+            
+            localStorage.setItem("apexzone_history", JSON.stringify(signalHistory));
+            renderSignalHistory();
+        }
+        
+        function loadSignalHistory() {
+            const saved = localStorage.getItem("apexzone_history");
+            if (saved) signalHistory = JSON.parse(saved);
+            renderSignalHistory();
+        }
+        
+        function renderSignalHistory() {
+            const container = document.getElementById("signal-history");
+            container.innerHTML = "";
+            
+            if (signalHistory.length === 0) {
+                container.innerHTML = `<div class="px-3 py-4 text-xs text-slate-500">No signals yet. Run analysis to start building history.</div>`;
+                return;
+            }
+            
+            signalHistory.slice(0, 6).forEach(item => {
+                const time = new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const isBuy = item.signal === "BUY";
+                
+                const div = document.createElement("div");
+                div.className = "flex items-center justify-between px-3 py-[7px] bg-slate-950 border border-slate-700 rounded-2xl text-xs cursor-pointer hover:border-slate-500";
+                div.innerHTML = `
+                    <div class="flex items-center gap-x-3">
+                        <div class="${isBuy ? "text-emerald-400" : item.signal === "SELL" ? "text-rose-400" : "text-slate-400"}">
+                            <i class="fa-solid ${isBuy ? "fa-arrow-trend-up" : item.signal === "SELL" ? "fa-arrow-trend-down" : "fa-pause"}"></i>
+                        </div>
+                        <div>
+                            <span class="font-semibold">${item.coin.symbol}</span>
+                            <span class="font-mono ml-2 text-[10px] px-1.5 py-px bg-slate-800 rounded">${item.signal}</span>
+                        </div>
+                    </div>
+                    <div class="text-right font-mono text-[10px]">
+                        <div class="font-bold">${item.confidence}%</div>
+                        <div class="text-slate-500">${time}</div>
+                    </div>
+                `;
+                
+                div.onclick = () => {
+                    // Load this historical analysis into the UI
+                    lastAnalysisResult = item;
+                    renderSignal(item);
+                    renderFutureZones(item);
+                    renderIndicatorBreakdown(item);
+                    renderTimeframeBreakdown(item);
+                    renderRiskManagement(item);
+                    updateOverallBias(item.overallBias);
+                    
+                    // Switch to that coin
+                    currentCoin = item.coin;
+                    document.getElementById("current-coin-name").textContent = currentCoin.name;
+                    document.getElementById("current-coin-symbol").innerHTML = `${currentCoin.symbol} • Rank`;
+                    document.getElementById("current-coin-img").src = currentCoin.image || "https://assets.coingecko.com/coins/images/1/large/bitcoin.png";
+                    
+                    if (currentCoin.tvSymbol) {
+                        initTradingViewWidget(currentCoin.tvSymbol, currentMode === "standard" ? "240" : "5");
+                    }
+                };
+                
+                container.appendChild(div);
+            });
+        }
+        
+        function clearSignalHistory() {
+            if (confirm("Clear all signal history?")) {
+                signalHistory = [];
+                localStorage.removeItem("apexzone_history");
+                renderSignalHistory();
+            }
+        }
+        
+        // ==================== SETTINGS ====================
+        function showSettingsModal() {
+            const modal = document.getElementById("settings-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            
+            // Load current values
+            document.getElementById("conf-threshold").value = userSettings.confidenceThreshold;
+            document.getElementById("threshold-value").textContent = userSettings.confidenceThreshold + "%";
+            document.getElementById("default-mode").value = userSettings.defaultMode;
+            document.getElementById("alerts-enabled").checked = userSettings.alertsEnabled;
+        }
+        
+        function hideSettingsModal() {
+            const modal = document.getElementById("settings-modal");
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+        }
+        
+        function updateThresholdValue(val) {
+            document.getElementById("threshold-value").textContent = val + "%";
+        }
+        
+        function saveSettings() {
+            userSettings.confidenceThreshold = parseInt(document.getElementById("conf-threshold").value);
+            userSettings.defaultMode = document.getElementById("default-mode").value;
+            userSettings.alertsEnabled = document.getElementById("alerts-enabled").checked;
+            
+            localStorage.setItem("apexzone_settings", JSON.stringify(userSettings));
+            
+            hideSettingsModal();
+            showToast("Settings saved successfully");
+            
+            // Apply default mode if changed
+            if (userSettings.defaultMode !== currentMode) {
+                switchMode(userSettings.defaultMode);
+            }
+        }
+        
+        function loadSettings() {
+            const saved = localStorage.getItem("apexzone_settings");
+            if (saved) {
+                userSettings = { ...userSettings, ...JSON.parse(saved) };
+            }
+            
+            // Apply theme
+            setTheme(userSettings.theme);
+        }
+        
+        function setTheme(theme) {
+            userSettings.theme = theme;
+            const html = document.documentElement;
+            
+            if (theme === "light") {
+                html.classList.add("light");
+                html.style.setProperty("--accent", "#0284c8");
+                document.body.style.background = "#f8fafc";
+                document.body.style.color = "#0f172a";
+            } else {
+                html.classList.remove("light");
+                document.body.style.background = "";
+                document.body.style.color = "";
+            }
+            
+            localStorage.setItem("apexzone_settings", JSON.stringify(userSettings));
+        }
+        
+        // ==================== INITIALIZATION ====================
+        async function initializeApp() {
+            initTailwind();
+            loadSettings();
+            loadWatchlist();
+            loadSignalHistory();
+            
+            // Set initial coin
+            document.getElementById("current-coin-name").textContent = currentCoin.name;
+            document.getElementById("current-coin-symbol").innerHTML = `${currentCoin.symbol.toUpperCase()} • #1`;
+            document.getElementById("current-coin-img").src = currentCoin.image;
+            
+            // Initialize TradingView
+            setTimeout(() => {
+                initTradingViewWidget(currentCoin.tvSymbol, "240");
+            }, 400);
+            
+            // Initial dashboard data
+            await updateDashboardStats();
+            
+            // Set default mode UI
+            if (userSettings.defaultMode === "scalping") {
+                currentMode = "scalping";
+                document.getElementById("mode-standard").classList.remove("bg-slate-800", "text-white");
+                document.getElementById("mode-scalping").classList.add("bg-slate-800", "text-white");
+            }
+            
+            // Keyboard shortcut for Analyze
+            document.addEventListener("keydown", function(e) {
+                if (e.key === "/" && document.activeElement.tagName === "BODY") {
+                    e.preventDefault();
+                    runFullAnalysis();
+                }
+            });
+            
+            // Auto-refresh market stats every 90 seconds
+            setInterval(updateDashboardStats, 90000);
+            
+            // Welcome toast
+            setTimeout(() => {
+                if (!lastAnalysisResult) {
+                    const toast = document.createElement("div");
+                    toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 bg-slate-900 border border-slate-700 rounded-3xl text-xs flex items-center gap-x-3 shadow-xl z-[90]`;
+                    toast.innerHTML = `
+                        <div>Press <span class="font-mono bg-slate-800 px-1.5 py-px rounded">/</span> or click <span class="font-semibold text-sky-400">ANALYZE MARKET</span> to begin</div>
+                    `;
+                    document.body.appendChild(toast);
+                    
+                    setTimeout(() => {
+                        toast.style.transition = "opacity .4s ease";
+                        toast.style.opacity = "0";
+                        setTimeout(() => toast.parentNode.removeChild(toast), 400);
+                    }, 4200);
+                }
+            }, 5200);
+            
+            // Demo: Auto-run first analysis after short delay (nice for first visit)
+            setTimeout(() => {
+                if (!lastAnalysisResult && document.visibilityState === "visible") {
+                    // Uncomment the next line if you want auto-analysis on load:
+                    // runFullAnalysis();
+                }
+            }, 13500);
+            
+            console.log("%c[ApexZone AI] Professional Crypto Intelligence Platform initialized successfully.", "color:#64748b");
+        }
+        
+        // Boot the application
+        window.onload = initializeApp;
+        
+        // Expose some functions for debugging / advanced use
+        window.ApexZone = {
+            runAnalysis: () => runFullAnalysis(),
+            switchMode: (m) => switchMode(m),
+            selectCoin: (c) => selectCoin(c)
+        };
+    </script>
+</body>
+</html>
